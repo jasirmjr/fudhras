@@ -26,10 +26,10 @@ export function CheckoutProvider({ children }) {
 
   const openCheckout = useCallback(() => {
     setOpen(true);
-    // Opened from a page that didn't load the price yet (e.g. a shared story page).
+    // Opened from a page that didn't load the price yet (e.g. the login page).
     if (defaultPrice == null) {
       publicApi
-        .home()
+        .feed()
         .then((res) => setDefaultPrice(res.settings.price))
         .catch(() => {});
     }

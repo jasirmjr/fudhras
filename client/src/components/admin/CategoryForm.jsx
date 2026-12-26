@@ -14,8 +14,8 @@ export default function CategoryForm({ category, onSaved, onCancel }) {
     order: category?.order ?? 0,
     isActive: category?.isActive ?? true,
   });
-  const [files, setFiles] = useState({ thumbnail: null, previewVideo: null });
-  const [removed, setRemoved] = useState({ thumbnail: false, previewVideo: false });
+  const [files, setFiles] = useState({ thumbnail: null });
+  const [removed, setRemoved] = useState({ thumbnail: false });
   const [progress, setProgress] = useState(null);
   const [error, setError] = useState('');
 
@@ -26,7 +26,7 @@ export default function CategoryForm({ category, onSaved, onCancel }) {
     setError('');
     const fd = new FormData();
     Object.entries(form).forEach(([k, v]) => fd.append(k, v));
-    for (const key of ['thumbnail', 'previewVideo']) {
+    for (const key of ['thumbnail']) {
       if (files[key]) fd.append(key, files[key]);
       else if (removed[key]) fd.append(`remove_${key}`, 'true');
     }
@@ -58,10 +58,13 @@ export default function CategoryForm({ category, onSaved, onCancel }) {
         <label className="label">Short description</label>
         <textarea className="input min-h-20" value={form.description} onChange={set('description')} />
       </div>
-      <div className="grid gap-4 sm:grid-cols-2">
-        <FileField label="Cover image" kind="image" accept="image/*" hint="Portrait image works best (4:5)." {...fileProps('thumbnail')} />
-        <FileField label="Preview video" accept="video/*" hint="Short clip shown free on the landing page." {...fileProps('previewVideo')} />
-      </div>
+      <FileField
+        label="Cover image (optional)"
+        kind="image"
+        accept="image/*"
+        hint="Shown in the member library. On the home page each story plays its own preview."
+        {...fileProps('thumbnail')}
+      />
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div className="w-32">
           <label className="label">Display order</label>

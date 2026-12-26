@@ -95,10 +95,45 @@ const PATHS = {
   infinity: <path d="M7 15.5a3.5 3.5 0 110-7c2.5 0 7.5 7 10 7a3.5 3.5 0 100-7c-2.5 0-7.5 7-10 7z" />,
   phone: <rect x="7" y="3" width="10" height="18" rx="2" />,
   folder: <path d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2z" />,
-  heart:<path d="M12 20s-7.5-4.5-7.5-10A4.5 4.5 0 0112 7.3 4.5 4.5 0 0119.5 10c0 5.5-7.5 10-7.5 10z" />,
+  heart: <path d="M12 20s-7.5-4.5-7.5-10A4.5 4.5 0 0112 7.3 4.5 4.5 0 0119.5 10c0 5.5-7.5 10-7.5 10z" />,
+  heartFilled: (
+    <path d="M12 20s-7.5-4.5-7.5-10A4.5 4.5 0 0112 7.3 4.5 4.5 0 0119.5 10c0 5.5-7.5 10-7.5 10z" fill="currentColor" />
+  ),
+  comment: <path d="M20 11.5a8 8 0 01-11.6 7.1L4 20l1.4-4.2A8 8 0 1120 11.5z" />,
+  share: (
+    <>
+      <path d="M21 3L10 14" />
+      <path d="M21 3l-7 18-4-7-7-4z" />
+    </>
+  ),
+  volume: (
+    <>
+      <path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" />
+      <path d="M15.5 9a4 4 0 010 6M18 6.5a7.5 7.5 0 010 11" />
+    </>
+  ),
+  mute: (
+    <>
+      <path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" />
+      <path d="M16 9.5l5 5M21 9.5l-5 5" />
+    </>
+  ),
+  pause: (
+    <>
+      <rect x="6.5" y="5" width="3.5" height="14" rx="1" fill="currentColor" stroke="none" />
+      <rect x="14" y="5" width="3.5" height="14" rx="1" fill="currentColor" stroke="none" />
+    </>
+  ),
+  replay: (
+    <>
+      <path d="M4 12a8 8 0 108-8 8.5 8.5 0 00-6 2.5L4 8.5" />
+      <path d="M4 4v4.5h4.5" />
+    </>
+  ),
+  send: <path d="M4 12l16-8-6 16-2.5-6.5z" />,
 };
 
-export default function Icon({ name, className = 'h-5 w-5', strokeWidth = 1.8 }) {
+export default function Icon({ name, className = 'h-5 w-5', strokeWidth = 1.8, style }) {
   return (
     <svg
       viewBox="0 0 24 24"
@@ -108,6 +143,7 @@ export default function Icon({ name, className = 'h-5 w-5', strokeWidth = 1.8 })
       strokeLinecap="round"
       strokeLinejoin="round"
       className={className}
+      style={style}
       aria-hidden="true"
     >
       {PATHS[name]}

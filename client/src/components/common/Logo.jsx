@@ -10,13 +10,14 @@ export function CrescentMark({ className = 'h-9 w-9' }) {
   );
 }
 
-// compact: hide the name on very small phones (icon only) so crowded headers still fit.
+// compact: hide the name on small phones (icon only) so crowded headers still fit.
+// true = below 420px, 'xs' = only below 360px.
 export default function Logo({ to = '/', name = 'Fudhras', light = false, compact = false }) {
   return (
     <Link to={to} className="flex min-w-0 shrink-0 items-center gap-2.5">
       <CrescentMark className="h-9 w-9 shrink-0" />
       <span
-        className={`truncate font-heading text-lg font-bold tracking-tight ${compact ? 'hidden min-[420px]:inline' : ''} ${
+        className={`truncate font-heading text-lg font-bold tracking-tight ${compact === 'xs' ? 'hidden min-[360px]:inline' : compact ? 'hidden min-[420px]:inline' : ''} ${
           light ? 'text-white' : 'text-primary-900'
         }`}
       >

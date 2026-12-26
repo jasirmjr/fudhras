@@ -11,7 +11,7 @@ const NAV = [
   { to: '/admin/institutes', label: 'Institutes', icon: 'building' },
   { to: '/admin/users', label: 'Members', icon: 'users' },
   { to: '/admin/orders', label: 'Payments', icon: 'receipt' },
-  { to: '/admin/reviews', label: 'Reviews', icon: 'chat' },
+  { to: '/admin/comments', label: 'Comments', icon: 'chat' },
   { to: '/admin/settings', label: 'Settings', icon: 'settings' },
 ];
 

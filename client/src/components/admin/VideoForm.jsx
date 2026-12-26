@@ -7,7 +7,8 @@ import UploadProgress from './UploadProgress';
 import { adminApi } from '../../api/services';
 import { apiUrl, fileUrl } from '../../api/client';
 
-const FILE_KEYS = ['thumbnail', 'previewVideo', 'portraitVideo', 'landscapeVideo'];
+// The free preview is never uploaded: the server cuts it from the full video (first 60 s).
+const FILE_KEYS = ['thumbnail', 'portraitVideo', 'landscapeVideo'];
 
 export default function VideoForm({ video, categories, defaultCategory, onSaved, onCancel }) {
   const [form, setForm] = useState({
@@ -28,7 +29,6 @@ export default function VideoForm({ video, categories, defaultCategory, onSaved,
   // Existing file previews: public files via /uploads, private via signed stream URL.
   const currentUrl = {
     thumbnail: video?.thumbnail ? fileUrl(video.thumbnail) : '',
-    previewVideo: video?.previewVideo ? fileUrl(video.previewVideo) : '',
     portraitVideo: apiUrl(video?.sources?.portrait),
     landscapeVideo: apiUrl(video?.sources?.landscape),
   };
@@ -88,20 +88,28 @@ export default function VideoForm({ video, categories, defaultCategory, onSaved,
       </div>
 
       <div className="rounded-2xl bg-primary-50/60 p-4">
-        <p className="mb-3 text-sm font-semibold text-primary-900">Full videos (members only)</p>
+        <p className="text-sm font-semibold text-primary-900">Full videos</p>
+        <p className="mb-3 text-xs text-ink/55">
+          The first 1 minute becomes the free preview automatically (from the portrait video if you upload one).
+        </p>
         <div className="grid gap-4 sm:grid-cols-2">
-          <FileField label="Landscape 16:9" accept="video/*" hint="For laptops, TVs and phones turned sideways." {...fileProps('landscapeVideo')} />
-          <FileField label="Portrait 9:16" accept="video/*" hint="For phones held upright." {...fileProps('portraitVideo')} />
+          <FileField label="Portrait 9:16" accept="video/*" hint="Recommended: used for the reels-style player on phones." {...fileProps('portraitVideo')} />
+          <FileField label="Landscape 16:9" accept="video/*" hint="Optional: for members watching on laptops and TVs." {...fileProps('landscapeVideo')} />
         </div>
+        {video?.previewVideo && (
+          <p className="mt-3 flex items-center gap-1.5 text-xs text-primary-800">
+            <span className="h-1.5 w-1.5 rounded-full bg-primary-600" /> Preview ready. Uploading a new video re-creates it.
+          </p>
+        )}
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2">
-        <FileField label="Thumbnail" kind="image" accept="image/*" hint="16:9 image." {...fileProps('thumbnail')} />
         <FileField
-          label="Preview clip (public)"
-          accept="video/*"
-          hint="Short clip shown to people who open a WhatsApp share. If empty, the category preview is used."
-          {...fileProps('previewVideo')}
+          label="Thumbnail (optional)"
+          kind="image"
+          accept="image/*"
+          hint="Portrait image looks best. Leave empty to use a frame from the video."
+          {...fileProps('thumbnail')}
         />
       </div>
 

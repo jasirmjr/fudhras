@@ -18,6 +18,7 @@ import {
 } from '../controllers/admin/institutesController.js';
 import { deleteReview, listReviews, setVisibility } from '../controllers/admin/reviewsController.js';
 import { getSettings, updateSettings } from '../controllers/admin/settingsController.js';
+import { deleteComment, listComments } from '../controllers/admin/commentsController.js';
 
 const router = Router();
 router.use(requireAuth, requireAdmin);
@@ -46,6 +47,9 @@ router.delete('/institutes/:id', deleteInstitute);
 router.get('/reviews', listReviews);
 router.patch('/reviews/:id', setVisibility);
 router.delete('/reviews/:id', deleteReview);
+
+router.get('/comments', listComments);
+router.delete('/comments/:id', deleteComment);
 
 router.get('/settings', getSettings);
 router.put('/settings', updateSettings);

@@ -8,6 +8,17 @@ export const tokenStore = {
   clear: () => localStorage.removeItem(TOKEN_KEY),
 };
 
+/** Anonymous id for this browser, so visitors can like and comment without an account. */
+const DEVICE_KEY = 'fudhras_device';
+export function deviceId() {
+  let id = localStorage.getItem(DEVICE_KEY);
+  if (!id) {
+    id = (crypto.randomUUID?.() || `${Date.now()}-${Math.random().toString(36).slice(2)}`).replace(/[^A-Za-z0-9-]/g, '');
+    localStorage.setItem(DEVICE_KEY, id);
+  }
+  return id;
+}
+
 /** Full URL for a public uploaded file (thumbnail / preview). */
 export const fileUrl = (name) => (name ? `${API_ORIGIN}/uploads/${name}` : '');
 
@@ -15,7 +26,7 @@ export const fileUrl = (name) => (name ? `${API_ORIGIN}/uploads/${name}` : '');
 export const apiUrl = (path) => (path ? `${API_ORIGIN}${path}` : '');
 
 export async function request(path, { method = 'GET', body, formData } = {}) {
-  const headers = {};
+  const headers = { 'X-Device-Id': deviceId() };
   const token = tokenStore.get();
   if (token) headers.Authorization = `Bearer ${token}`;
   if (body !== undefined) headers['Content-Type'] = 'application/json';

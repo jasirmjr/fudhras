@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { authApi } from '../../api/services';
 import { useAuth } from '../../context/AuthContext';
-import ReviewForm from '../../components/reviews/ReviewForm';
 import Button from '../../components/common/Button';
 import Alert from '../../components/common/Alert';
 import Icon from '../../components/common/Icon';
@@ -64,7 +63,6 @@ export default function AccountPage() {
         </span>
       </div>
 
-      {user.role !== 'admin' && <ReviewForm />}
       <PasswordForm />
     </div>
   );

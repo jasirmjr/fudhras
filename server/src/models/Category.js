@@ -6,7 +6,7 @@ const categorySchema = new mongoose.Schema(
     slug: { type: String, required: true, unique: true, lowercase: true },
     description: { type: String, trim: true, default: '' },
     thumbnail: { type: String, default: '' }, // public file
-    previewVideo: { type: String, default: '' }, // public file shown on the landing page
+    previewVideo: { type: String, default: '' }, // legacy: no longer uploaded (stories have auto previews)
     order: { type: Number, default: 0 },
     isActive: { type: Boolean, default: true },
   },

@@ -10,7 +10,7 @@ export default function ProtectedRoute({ role = 'member' }) {
   if (loading) return <PageLoader />;
   if (!user) return <Navigate to="/login" replace state={{ from: location.pathname }} />;
   if (role === 'admin' && user.role !== 'admin') return <Navigate to="/dashboard" replace />;
-  if (role === 'member' && !user.hasAccess) return <Navigate to="/#pricing" replace />;
+  if (role === 'member' && !user.hasAccess) return <Navigate to="/" replace />;
 
   return <Outlet />;
 }

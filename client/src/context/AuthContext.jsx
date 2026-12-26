@@ -49,4 +49,4 @@ export function useAuth() {
 }
 
 /** Where a signed-in user belongs. */
-export const homePathFor = (user) => (user?.role === 'admin' ? '/admin' : '/dashboard');
+export const homePathFor = (user) => (user?.role === 'admin' ? '/admin' : '/');

@@ -32,7 +32,6 @@ export async function createCategory(req, res) {
     order: Number(req.body.order) || 0,
     isActive: req.body.isActive === undefined ? true : toBool(req.body.isActive),
     thumbnail: uploaded(req, 'thumbnail') || '',
-    previewVideo: uploaded(req, 'previewVideo') || '',
   });
   res.status(201).json({ category });
 }
@@ -51,7 +50,7 @@ export async function updateCategory(req, res) {
   if (req.body.order !== undefined) category.order = Number(req.body.order) || 0;
   if (req.body.isActive !== undefined) category.isActive = toBool(req.body.isActive);
 
-  for (const field of ['thumbnail', 'previewVideo']) {
+  for (const field of ['thumbnail']) {
     const file = uploaded(req, field);
     if (file) {
       removeFile(PUBLIC_DIR, category[field]);

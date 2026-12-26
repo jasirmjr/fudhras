@@ -2,10 +2,12 @@
 
 Animated Islamic stories for children, sold as a **one-time lifetime pack** to families and madrasa students.
 
-- **Visitors** see a minimal landing page: every category with a free preview video, reviews and pricing.
-- **Members** (paid) log in with the same email, see all categories and stories, switch **portrait ⇄ landscape** in one tap, get stories **marked as watched**, share stories on **WhatsApp**, and post **reviews**.
-- **WhatsApp receivers** only see a preview page and must purchase to watch the full story.
-- **Admin** manages categories, stories (portrait + landscape upload), **institutes with custom prices**, members, payments, reviews and settings.
+- **Home page = the stories.** Every category is a heading with its stories in a horizontal row; each card auto-plays its **free 1-minute preview** (muted, only while on screen).
+- **Reels-style player.** Tapping a story opens a full-screen portrait player: swipe up/down between stories, tap to pause, **double-tap or ♥ to like**, **comment** (anyone, Instagram-style sheet) and **share** straight to WhatsApp.
+- **Visitors** watch the first minute, then see "Unlock all stories". **Members** get the full video in the same player.
+- **Previews are automatic.** The admin uploads only the full video; the server cuts the first 60 seconds into the public preview (and grabs a thumbnail frame if none is uploaded).
+- **WhatsApp shares** open `/story/:id`, which plays that story's preview in the player.
+- **Admin** manages categories, stories (portrait + landscape upload), **institutes with custom prices**, members, payments, comments and settings.
 
 Stack: React + Vite + Tailwind CSS (client), Node + Express + MongoDB (server), Razorpay payments. Fonts: Poppins and Montserrat.
 
@@ -38,8 +40,9 @@ Log in at `/login` with the admin email. You'll land on `/admin`.
 ## 3. First steps as admin
 
 1. **Settings**: set the site name, the default lifetime price and the support WhatsApp number.
-2. **Categories**: create collections (e.g. *Stories of the Prophets*), with a cover image and a short **preview video** shown free on the landing page.
-3. **Stories**: upload each story with a **landscape (16:9)** and a **portrait (9:16)** file, plus an optional thumbnail and public preview clip (used for WhatsApp shares).
+2. **Categories**: create collections (e.g. *Stories of the Prophets*). A cover image is optional.
+3. **Stories**: upload each story's **portrait (9:16)** file (recommended, used by the reels player) and optionally a **landscape (16:9)** one. The free 1-minute preview and a thumbnail are created automatically.
+   - Stories uploaded before automatic previews: run `npm run previews` in `server/` once (`-- --all` rebuilds every preview).
 4. **Institutes**: add each madrasa with a **code** and **custom price**. Click **Link** to copy its signup link (`https://yoursite.com/?institute=CODE`) and send it to the madrasa: checkout opens with their price already applied. Students can also type the code at checkout.
 5. **Members / Payments**: see every member (email, phone, institute, amount, payment ID, stories watched, last login), export to CSV, disable accounts or reset passwords.
 
@@ -51,8 +54,9 @@ Log in at `/login` with the admin email. You'll land on `/admin`.
 | Login | Email + password chosen at purchase. One purchase per email; buying again is blocked. |
 | Video protection | Full videos live in `server/uploads/private` and are **never** served as public files. They stream through `/api/stream/...` with a short-lived signed token, only to members. Previews and thumbnails are public. |
 | Watched | A story is marked watched automatically at 90% (or manually with the button). |
-| WhatsApp share | Shares `/story/:id`. Non-members see the preview clip plus an "Unlock" button; members are redirected to the full story. |
-| Reviews | Only members can post (one per member, editable). Admin can hide or delete. |
+| WhatsApp share | Shares `/story/:id`. Non-members watch the 1-minute preview, then see "Unlock"; members get the full story. |
+| Likes | Anyone can like (members by account, visitors by an anonymous browser id). One like per viewer per story. |
+| Comments | Anyone can comment (visitors give a name). Max 5 per minute per viewer. Admin deletes under **Comments**. |
 
 ## 5. Project structure
 

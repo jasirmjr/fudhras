@@ -55,7 +55,7 @@ export default function AdminCategoriesPage() {
                     {!c.isActive && <Badge>Hidden</Badge>}
                   </div>
                   <p className="text-xs text-ink/50">
-                    {c.videoCount} stories · {c.previewVideo ? 'Has preview' : 'No preview'}
+                    {c.videoCount} {c.videoCount === 1 ? 'story' : 'stories'}{c.isActive ? '' : ' · hidden from the site'}
                   </p>
                 </div>
                 <div className="flex gap-1">

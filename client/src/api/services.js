@@ -8,8 +8,10 @@ export const authApi = {
 };
 
 export const publicApi = {
-  home: () => request('/public/home'),
-  videoPreview: (id) => request(`/public/videos/${id}`),
+  feed: () => request('/public/feed'),
+  setLike: (id, liked) => request(`/public/videos/${id}/like`, { method: 'PUT', body: { liked } }),
+  comments: (id) => request(`/public/videos/${id}/comments`),
+  addComment: (id, data) => request(`/public/videos/${id}/comments`, { method: 'POST', body: data }),
   institute: (code) => request(`/public/institutes/${encodeURIComponent(code)}`),
 };
 
@@ -24,8 +26,6 @@ export const libraryApi = {
   video: (id) => request(`/library/videos/${id}`),
   complete: (id) => request(`/library/videos/${id}/complete`, { method: 'POST' }),
   uncomplete: (id) => request(`/library/videos/${id}/complete`, { method: 'DELETE' }),
-  myReview: () => request('/library/reviews/mine'),
-  saveReview: (rating, comment) => request('/library/reviews', { method: 'POST', body: { rating, comment } }),
 };
 
 export const adminApi = {
@@ -50,9 +50,8 @@ export const adminApi = {
     request(id ? `/admin/institutes/${id}` : '/admin/institutes', { method: id ? 'PUT' : 'POST', body: data }),
   deleteInstitute: (id) => request(`/admin/institutes/${id}`, { method: 'DELETE' }),
 
-  reviews: () => request('/admin/reviews'),
-  setReviewVisible: (id, isVisible) => request(`/admin/reviews/${id}`, { method: 'PATCH', body: { isVisible } }),
-  deleteReview: (id) => request(`/admin/reviews/${id}`, { method: 'DELETE' }),
+  comments: () => request('/admin/comments'),
+  deleteComment: (id) => request(`/admin/comments/${id}`, { method: 'DELETE' }),
 
   settings: () => request('/admin/settings'),
   saveSettings: (data) => request('/admin/settings', { method: 'PUT', body: data }),

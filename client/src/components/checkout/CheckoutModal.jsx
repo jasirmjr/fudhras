@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import Modal from '../common/Modal';
 import Button from '../common/Button';
 import Alert from '../common/Alert';
@@ -15,6 +15,7 @@ const EMPTY = { name: '', email: '', phone: '', password: '' };
 
 export default function CheckoutModal({ open, onClose }) {
   const navigate = useNavigate();
+  const location = useLocation();
   const { startSession } = useAuth();
   const { instituteCode, setInstituteCode, defaultPrice } = useCheckout();
   const [form, setForm] = useState(EMPTY);
@@ -38,7 +39,10 @@ export default function CheckoutModal({ open, onClose }) {
     setForm(EMPTY);
     setDemoOrder(null);
     onClose();
-    navigate('/dashboard?welcome=1');
+    // Stay on the story they were watching (it now plays in full); otherwise go to the stories.
+    sessionStorage.setItem('fudhras_welcome', '1');
+    const onStories = location.pathname === '/' || location.pathname.startsWith('/story/');
+    if (!onStories) navigate('/');
   };
 
   const submit = async (e) => {

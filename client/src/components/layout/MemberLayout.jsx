@@ -22,10 +22,13 @@ export default function MemberLayout() {
     <div className="min-h-screen">
       <header className="sticky top-0 z-40 border-b border-primary-900/5 bg-white/90 backdrop-blur">
         <div className="container-page flex h-16 items-center justify-between gap-2 sm:gap-3">
-          <Logo to="/dashboard" compact />
+          <Logo to="/" compact />
           <nav className="flex min-w-0 items-center gap-0.5 sm:gap-1">
+            <NavLink to="/" end className={linkClass}>
+              Home
+            </NavLink>
             <NavLink to="/dashboard" end className={linkClass}>
-              Stories
+              Library
             </NavLink>
             <NavLink to="/dashboard/account" className={linkClass}>
               Account

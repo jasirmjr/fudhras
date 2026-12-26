@@ -13,6 +13,8 @@ import adminRoutes from './routes/adminRoutes.js';
 import { errorHandler, notFoundHandler } from './middleware/error.js';
 
 const app = express();
+// Behind Render's proxy: use the visitor's real IP (comment flood limit).
+app.set('trust proxy', 1);
 
 // CLIENT_URL may list several sites, comma-separated. A trailing slash or stray quotes/spaces are
 // ignored, because browsers send the origin without them and a mismatch would block every request.

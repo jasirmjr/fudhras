@@ -28,3 +28,7 @@ export function downloadCSV(filename, rows) {
   a.click();
   URL.revokeObjectURL(url);
 }
+
+/** 1234 -> "1.2K", like social apps. */
+export const compactCount = (n) =>
+  new Intl.NumberFormat('en', { notation: 'compact', maximumFractionDigits: 1 }).format(n || 0);

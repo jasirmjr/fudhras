@@ -40,7 +40,7 @@ export default function AdminVideosPage() {
     <div>
       <PageHeader
         title="Stories"
-        text="Upload each story in portrait and landscape. Members switch between them in one tap."
+        text="Upload each story (portrait recommended). The first minute becomes its free preview automatically."
         actions={
           categories.length > 0 && (
             <Button onClick={() => setEditing({})}>
@@ -98,7 +98,7 @@ export default function AdminVideosPage() {
                     <div className="flex gap-1">
                       <Badge tone={v.landscapeVideo ? 'green' : 'gray'}>16:9</Badge>
                       <Badge tone={v.portraitVideo ? 'green' : 'gray'}>9:16</Badge>
-                      <Badge tone={v.previewVideo ? 'gold' : 'gray'}>Preview</Badge>
+                      <Badge tone={v.previewVideo ? 'gold' : 'gray'}>{v.previewVideo ? '1-min preview' : 'No preview'}</Badge>
                     </div>
                   ),
                 },

@@ -3,9 +3,8 @@ import ProtectedRoute from './components/common/ProtectedRoute';
 import MemberLayout from './components/layout/MemberLayout';
 import AdminLayout from './components/layout/AdminLayout';
 
-import LandingPage from './pages/LandingPage';
+import HomePage from './pages/HomePage';
 import LoginPage from './pages/LoginPage';
-import SharedStoryPage from './pages/SharedStoryPage';
 import NotFoundPage from './pages/NotFoundPage';
 
 import DashboardPage from './pages/user/DashboardPage';
@@ -19,16 +18,17 @@ import AdminVideosPage from './pages/admin/AdminVideosPage';
 import AdminInstitutesPage from './pages/admin/AdminInstitutesPage';
 import AdminUsersPage from './pages/admin/AdminUsersPage';
 import AdminOrdersPage from './pages/admin/AdminOrdersPage';
-import AdminReviewsPage from './pages/admin/AdminReviewsPage';
+import AdminCommentsPage from './pages/admin/AdminCommentsPage';
 import AdminSettingsPage from './pages/admin/AdminSettingsPage';
 
 export default function App() {
   return (
     <Routes>
       {/* Visitors */}
-      <Route path="/" element={<LandingPage />} />
+      {/* Visitors and members: categories with story rows; /story/:id opens the reel viewer */}
+      <Route path="/" element={<HomePage />} />
+      <Route path="/story/:id" element={<HomePage />} />
       <Route path="/login" element={<LoginPage />} />
-      <Route path="/story/:id" element={<SharedStoryPage />} />
 
       {/* Members (purchased) */}
       <Route element={<ProtectedRoute role="member" />}>
@@ -49,7 +49,7 @@ export default function App() {
           <Route path="institutes" element={<AdminInstitutesPage />} />
           <Route path="users" element={<AdminUsersPage />} />
           <Route path="orders" element={<AdminOrdersPage />} />
-          <Route path="reviews" element={<AdminReviewsPage />} />
+          <Route path="comments" element={<AdminCommentsPage />} />
           <Route path="settings" element={<AdminSettingsPage />} />
         </Route>
       </Route>

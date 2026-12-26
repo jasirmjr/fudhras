@@ -32,3 +32,18 @@ export function requirePurchase(req, _res, next) {
   }
   next();
 }
+
+/** Like requireAuth, but visitors without a (valid) token simply continue as guests. */
+export async function optionalAuth(req, _res, next) {
+  const header = req.headers.authorization || '';
+  if (header.startsWith('Bearer ')) {
+    try {
+      const payload = verifyToken(header.slice(7), 'auth');
+      const user = await User.findById(payload.sub);
+      if (user?.isActive) req.user = user;
+    } catch {
+      // expired or invalid token: treat as a guest
+    }
+  }
+  next();
+}
