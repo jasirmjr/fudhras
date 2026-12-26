@@ -1,0 +1,50 @@
+# ---- Dependencies ----
+node_modules/
+
+# ---- Build output ----
+dist/
+build/
+*.tsbuildinfo
+.vite/
+
+# ---- Environment / secrets (never commit) ----
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# ---- Uploaded files (videos live in Cloudflare R2; local copies stay local) ----
+server/uploads/public/*
+server/uploads/private/*
+server/uploads/tmp/*
+!server/uploads/public/.gitkeep
+!server/uploads/private/.gitkeep
+
+# ---- Local demo database ----
+server/.demo-db/
+
+# ---- Logs ----
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# ---- Test / coverage ----
+coverage/
+.nyc_output/
+
+# ---- Editors / OS ----
+.vscode/*
+!.vscode/extensions.json
+.idea/
+*.swp
+*.suo
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ---- Claude Code local settings ----
+.claude/settings.local.json
