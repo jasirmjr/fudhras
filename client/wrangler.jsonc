@@ -1,0 +1,13 @@
+// Cloudflare Workers static hosting for the built React site (client/dist).
+// Cloudflare runs `npm run build` (with the VITE_API_URL build variable), then `npx wrangler deploy`.
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "fudhras",
+  "compatibility_date": "2025-06-01",
+  "assets": {
+    "directory": "./dist",
+    // Any path that isn't a real file (e.g. /dashboard, /admin/videos) serves index.html,
+    // so React Router handles it and page refreshes never 404.
+    "not_found_handling": "single-page-application"
+  }
+}
