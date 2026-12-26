@@ -14,7 +14,13 @@ import { errorHandler, notFoundHandler } from './middleware/error.js';
 
 const app = express();
 
-app.use(cors({ origin: config.clientUrl.split(',').map((s) => s.trim()) }));
+// CLIENT_URL may list several sites, comma-separated. A trailing slash or stray quotes/spaces are
+// ignored, because browsers send the origin without them and a mismatch would block every request.
+const allowedOrigins = config.clientUrl
+  .split(',')
+  .map((s) => s.trim().replace(/^["']|["']$/g, '').replace(/\/+$/, ''))
+  .filter(Boolean);
+app.use(cors({ origin: allowedOrigins }));
 app.use(express.json({ limit: '1mb' }));
 
 // Public files: thumbnails + preview clips. Full videos are NEVER served statically.
