@@ -12,7 +12,8 @@
     "start": "node src/index.js",
     "seed:admin": "node src/seed.js",
     "migrate:r2": "node src/migrateToR2.js",
-    "previews": "node src/generatePreviews.js"
+    "previews": "node src/generatePreviews.js",
+    "bulk": "node src/bulkUpload.js"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1197.0",
