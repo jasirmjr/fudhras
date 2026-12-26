@@ -11,6 +11,8 @@ build/
 .env
 .env.*
 !.env.example
+# Client production build settings are public (only the API address), so they are committed.
+!client/.env.production
 *.pem
 *.key
 
