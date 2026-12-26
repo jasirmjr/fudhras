@@ -17,7 +17,7 @@ export async function listReviews(_req, res) {
 }
 
 export async function setVisibility(req, res) {
-  const review = await Review.findByIdAndUpdate(req.params.id, { isVisible: Boolean(req.body.isVisible) }, { new: true });
+  const review = await Review.findByIdAndUpdate(req.params.id, { isVisible: Boolean(req.body.isVisible) }, { returnDocument: 'after' });
   if (!review) throw notFound('Review not found');
   res.json({ review });
 }

@@ -14,7 +14,7 @@ const settingSchema = new mongoose.Schema(
 );
 
 settingSchema.statics.get = async function getSettings() {
-  return this.findOneAndUpdate({ key: 'site' }, {}, { upsert: true, new: true, setDefaultsOnInsert: true });
+  return this.findOneAndUpdate({ key: 'site' }, {}, { upsert: true, returnDocument: 'after', setDefaultsOnInsert: true });
 };
 
 export default mongoose.model('Setting', settingSchema);

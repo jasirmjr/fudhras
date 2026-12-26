@@ -48,7 +48,7 @@ export async function createInstitute(req, res) {
 export async function updateInstitute(req, res) {
   const data = readBody(req.body);
   validate(data, false);
-  const institute = await Institute.findByIdAndUpdate(req.params.id, data, { new: true, runValidators: true });
+  const institute = await Institute.findByIdAndUpdate(req.params.id, data, { returnDocument: 'after', runValidators: true });
   if (!institute) throw notFound('Institute not found');
   res.json({ institute });
 }

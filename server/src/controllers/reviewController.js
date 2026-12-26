@@ -17,7 +17,7 @@ export async function saveReview(req, res) {
   const review = await Review.findOneAndUpdate(
     { user: req.user._id },
     { rating, comment },
-    { upsert: true, new: true, setDefaultsOnInsert: true, runValidators: true }
+    { upsert: true, returnDocument: 'after', setDefaultsOnInsert: true, runValidators: true }
   );
   res.json({ review });
 }

@@ -21,7 +21,7 @@ await Setting.get();
 await User.findOneAndUpdate(
   { email },
   { name, email, role: 'admin', isActive: true, passwordHash: await bcrypt.hash(password, 10) },
-  { upsert: true, new: true, setDefaultsOnInsert: true }
+  { upsert: true, returnDocument: 'after', setDefaultsOnInsert: true }
 );
 console.log(`Admin ready: ${email}`);
 await mongoose.disconnect();
