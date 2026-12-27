@@ -115,18 +115,12 @@ export default function ReelViewer({ categories, startIndex, hasAccess, price, o
               onComment={() => setCommentsFor(story)}
               onShare={() => share(story)}
               onBuy={onBuy}
+              onClose={onClose}
             />
           </section>
         ))}
       </div>
 
-      <button
-        onClick={onClose}
-        className="absolute top-[max(0.75rem,env(safe-area-inset-top))] left-3 z-10 flex h-10 w-10 items-center justify-center rounded-full bg-black/40 text-white backdrop-blur-sm"
-        aria-label="Close"
-      >
-        <Icon name="arrowLeft" className="h-5 w-5" />
-      </button>
 
       {/* Desktop: arrows to move between stories */}
       <div className="absolute top-1/2 right-6 z-10 hidden -translate-y-1/2 flex-col gap-3 md:flex">

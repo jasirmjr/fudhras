@@ -16,6 +16,7 @@ const DOUBLE_TAP_MS = 280;
  */
 export default function ReelItem({
   story,
+  onClose,
   categoryName,
   active,
   near,
@@ -158,8 +159,8 @@ export default function ReelItem({
   useEffect(() => () => clearTimeout(tapRef.current.timer), []);
 
   return (
-    <div className="flex h-full w-full items-center justify-center bg-black select-none">
-      {/* Exact 9:16 frame (1080x1920 stories fill it with no cropping); centred, black bars on taller phones */}
+    <div className="flex h-full w-full items-start justify-center bg-black select-none">
+      {/* Exact 9:16 frame (1080x1920 stories fill it with no cropping); pinned to the top, so taller phones get spare space only below it */}
       <div className="relative aspect-[9/16] max-h-full w-full max-w-[calc(100dvh*9/16)] overflow-hidden bg-black">
         {/* Video + tap layer */}
         <div className="absolute inset-0" onClick={onTap}>
@@ -265,7 +266,14 @@ export default function ReelItem({
           />
         </div>
 
-        {/* Sound */}
+        {/* Back (top-left) and sound (top-right), on the video in the same row. Above the paywall too. */}
+        <button
+          onClick={onClose}
+          className="absolute top-[max(0.75rem,env(safe-area-inset-top))] left-3 z-20 flex h-10 w-10 items-center justify-center rounded-full bg-black/40 text-white backdrop-blur-sm"
+          aria-label="Close"
+        >
+          <Icon name="arrowLeft" className="h-5 w-5" />
+        </button>
         <button
           onClick={() => setMuted(!muted)}
           className="absolute top-[max(0.75rem,env(safe-area-inset-top))] right-3 flex h-10 w-10 items-center justify-center rounded-full bg-black/40 text-white backdrop-blur-sm"
