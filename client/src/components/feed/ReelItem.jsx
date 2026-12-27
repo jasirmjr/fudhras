@@ -192,7 +192,8 @@ export default function ReelItem({ story, categoryName, active, near, muted, set
       </div>
 
       {/* Right action rail */}
-      <div className="absolute right-2 bottom-0 flex flex-col items-center gap-5 pb-[max(1.5rem,env(safe-area-inset-bottom))] text-white">
+      {/* Raised well above the bottom edge so mobile browser bars never cover Share */}
+      <div className="absolute right-2 bottom-0 flex flex-col items-center gap-5 pb-[calc(5.5rem+env(safe-area-inset-bottom))] text-white sm:pb-[max(2rem,env(safe-area-inset-bottom))]">
         <RailButton label={story.liked ? 'Unlike' : 'Like'} count={story.likes} onClick={() => onLike()}>
           <Icon
             name={story.liked ? 'heartFilled' : 'heart'}

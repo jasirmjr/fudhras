@@ -19,8 +19,8 @@ export function deviceId() {
   return id;
 }
 
-/** Full URL for a public uploaded file (thumbnail / preview). */
-export const fileUrl = (name) => (name ? `${API_ORIGIN}/uploads/${name}` : '');
+/** Full URL for a public uploaded file (thumbnail / preview). The feed may already send a direct link. */
+export const fileUrl = (name) => (!name ? '' : /^https?:\/\//.test(name) ? name : `${API_ORIGIN}/uploads/${name}`);
 
 /** Full URL for a server-relative path such as a stream URL. */
 export const apiUrl = (path) => (path ? `${API_ORIGIN}${path}` : '');

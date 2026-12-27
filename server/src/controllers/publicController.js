@@ -6,6 +6,7 @@ import Comment from '../models/Comment.js';
 import Institute from '../models/Institute.js';
 import Setting from '../models/Setting.js';
 import { badRequest, notFound } from '../utils/httpError.js';
+import { useR2, publicUrl } from '../utils/storage.js';
 
 // Who is liking/commenting: a logged-in user, or an anonymous browser (random id kept in localStorage).
 function actorOf(req) {
@@ -14,12 +15,16 @@ function actorOf(req) {
   return /^[A-Za-z0-9-]{8,64}$/.test(device) ? `d:${device}` : null;
 }
 
-const storyCard = (v, liked) => ({
+// In R2 mode, hand the browser the direct (signed) file link, so thumbnails and previews load straight
+// from Cloudflare instead of each one making an extra trip through this server for a redirect.
+const directFile = async (name) => (name && useR2 ? publicUrl(name) : name);
+
+const storyCard = async (v, liked) => ({
   id: v._id,
   title: v.title,
   description: v.description,
-  thumbnail: v.thumbnail,
-  previewVideo: v.previewVideo,
+  thumbnail: await directFile(v.thumbnail),
+  previewVideo: await directFile(v.previewVideo),
   duration: v.duration,
   likes: v.likesCount || 0,
   comments: v.commentsCount || 0,
@@ -43,12 +48,13 @@ export async function feed(req, res) {
     actor ? (await Like.find({ actor, video: { $in: videos.map((v) => v._id) } }).select('video').lean()).map((l) => String(l.video)) : []
   );
 
+  const cards = await Promise.all(videos.map((v) => storyCard(v, liked)));
   const byCategory = new Map();
-  for (const v of videos) {
+  videos.forEach((v, i) => {
     const key = String(v.category);
     if (!byCategory.has(key)) byCategory.set(key, []);
-    byCategory.get(key).push(storyCard(v, liked));
-  }
+    byCategory.get(key).push(cards[i]);
+  });
 
   res.json({
     settings: {

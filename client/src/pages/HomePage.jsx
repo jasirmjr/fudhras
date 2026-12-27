@@ -8,10 +8,23 @@ import Logo from '../components/common/Logo';
 import Button from '../components/common/Button';
 import Alert from '../components/common/Alert';
 import EmptyState from '../components/common/EmptyState';
-import { PageLoader } from '../components/common/Spinner';
+import Spinner, { PageLoader } from '../components/common/Spinner';
 import StoryCard from '../components/feed/StoryCard';
 import ReelViewer from '../components/feed/ReelViewer';
 import { formatINR } from '../utils/format';
+
+// The last feed this browser loaded, so returning visitors see the stories instantly while the
+// fresh copy loads (the free server may be waking up). File links in it are valid for 24 h+.
+const FEED_CACHE = 'fudhras_feed_v1';
+const CACHE_MAX_AGE = 20 * 60 * 60 * 1000;
+function readCachedFeed() {
+  try {
+    const { at, data } = JSON.parse(localStorage.getItem(FEED_CACHE));
+    return Date.now() - at < CACHE_MAX_AGE ? data : null;
+  } catch {
+    return null;
+  }
+}
 
 /**
  * The whole public site in one page: every category as a heading with its stories in a
@@ -24,7 +37,28 @@ export default function HomePage() {
   const location = useLocation();
   const { user } = useAuth();
   const { openCheckout, setDefaultPrice, instituteCode } = useCheckout();
-  const { data, error, loading, setData, reload } = useFetch(() => publicApi.feed(), [user?.id]);
+  const [cached] = useState(readCachedFeed);
+  const { data, error, loading, setData, reload } = useFetch(() => publicApi.feed(), [user?.id], {
+    initialData: cached,
+    retryFor: 90_000,
+  });
+  const [slow, setSlow] = useState(false);
+
+  useEffect(() => {
+    if (!data) return;
+    try {
+      localStorage.setItem(FEED_CACHE, JSON.stringify({ at: Date.now(), data }));
+    } catch {
+      /* storage full or blocked: fine, just no cache */
+    }
+  }, [data]);
+
+  // First visit while the server is waking up: after a few seconds, say so instead of a bare spinner.
+  useEffect(() => {
+    if (!loading || data) return undefined;
+    const t = setTimeout(() => setSlow(true), 3000);
+    return () => clearTimeout(t);
+  }, [loading, data]);
   const [welcome, setWelcome] = useState(() => sessionStorage.getItem('fudhras_welcome') === '1');
 
   const hasAccess = Boolean(user?.hasAccess);
@@ -71,7 +105,15 @@ export default function HomePage() {
     else navigate('/', { replace: true });
   }, [location.state, navigate]);
 
-  if (loading && !data) return <PageLoader />;
+  if (loading && !data) {
+    if (!slow) return <PageLoader />;
+    return (
+      <div className="flex min-h-[60vh] flex-col items-center justify-center gap-3 px-6 text-center text-primary-700">
+        <Spinner className="h-8 w-8" />
+        <p className="text-sm text-ink/60">Loading stories… this can take up to a minute the first time.</p>
+      </div>
+    );
+  }
   if (error && !data) {
     return (
       <div className="container-page py-20">
