@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import ReelItem from './ReelItem';
 import CommentsSheet from './CommentsSheet';
 import Icon from '../common/Icon';
@@ -6,16 +6,20 @@ import { publicApi } from '../../api/services';
 import { whatsappShareUrl } from '../../utils/share';
 
 /**
- * Full-screen, swipe-up story player (Instagram Reels style) for one category.
+ * Full-screen, swipe-up story player (Instagram Reels style). It holds every category's stories in
+ * order, so scrolling past the last story of one category goes straight on to the next category.
  * The URL follows the story on screen (/story/:id), so it can be shared or reopened.
  */
-export default function ReelViewer({ category, startIndex, hasAccess, price, onClose, onUpdateStory, onBuy }) {
+export default function ReelViewer({ categories, startIndex, hasAccess, price, onClose, onUpdateStory, onBuy }) {
   const scrollRef = useRef(null);
   const itemRefs = useRef([]);
   const [active, setActive] = useState(startIndex);
   const [muted, setMuted] = useState(false);
   const [commentsFor, setCommentsFor] = useState(null);
-  const stories = category.stories;
+  const stories = useMemo(
+    () => categories.flatMap((c) => c.stories.map((story) => ({ story, categoryName: c.name }))),
+    [categories]
+  );
 
   // Open at the story that was tapped.
   useLayoutEffect(() => {
@@ -39,7 +43,7 @@ export default function ReelViewer({ category, startIndex, hasAccess, price, onC
 
   // Keep the address bar on the current story (share/reload opens the same one).
   useEffect(() => {
-    const story = stories[active];
+    const story = stories[active]?.story;
     if (story) window.history.replaceState(window.history.state, '', `/story/${story.id}`);
   }, [active, stories]);
 
@@ -91,7 +95,7 @@ export default function ReelViewer({ category, startIndex, hasAccess, price, onC
   return (
     <div className="fixed inset-0 z-[60] bg-black">
       <div ref={scrollRef} className="no-scrollbar h-full snap-y snap-mandatory overflow-y-scroll overscroll-contain">
-        {stories.map((story, i) => (
+        {stories.map(({ story, categoryName }, i) => (
           <section
             key={story.id}
             ref={(el) => (itemRefs.current[i] = el)}
@@ -100,7 +104,7 @@ export default function ReelViewer({ category, startIndex, hasAccess, price, onC
           >
             <ReelItem
               story={story}
-              categoryName={category.name}
+              categoryName={categoryName}
               active={i === active}
               near={Math.abs(i - active) <= 1}
               muted={muted}
@@ -146,7 +150,7 @@ export default function ReelViewer({ category, startIndex, hasAccess, price, onC
 
       {commentsFor && (
         <CommentsSheet
-          story={stories.find((s) => s.id === commentsFor.id) || commentsFor}
+          story={stories.find((s) => s.story.id === commentsFor.id)?.story || commentsFor}
           onClose={() => setCommentsFor(null)}
           onCountChange={(total) => onUpdateStory(commentsFor.id, { comments: total })}
         />

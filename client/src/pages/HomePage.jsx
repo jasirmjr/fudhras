@@ -80,11 +80,9 @@ export default function HomePage() {
   // Which category/story the viewer shows (from the URL).
   const open = useMemo(() => {
     if (!storyId || !data) return null;
-    for (const category of data.categories) {
-      const index = category.stories.findIndex((s) => s.id === storyId);
-      if (index !== -1) return { categoryId: category.id, index };
-    }
-    return { missing: true };
+    // Position in the viewer's single list of all categories' stories.
+    const index = data.categories.flatMap((c) => c.stories).findIndex((s) => s.id === storyId);
+    return index === -1 ? { missing: true } : { index };
   }, [storyId, data]);
 
   const updateStory = useCallback(
@@ -124,7 +122,6 @@ export default function HomePage() {
   }
 
   const { settings, categories } = data;
-  const viewerCategory = open?.categoryId ? categories.find((c) => c.id === open.categoryId) : null;
 
   return (
     <div className="min-h-screen">
@@ -210,10 +207,9 @@ export default function HomePage() {
         )}
       </main>
 
-      {viewerCategory && (
+      {open && !open.missing && (
         <ReelViewer
-          key={viewerCategory.id}
-          category={viewerCategory}
+          categories={categories}
           startIndex={open.index}
           hasAccess={hasAccess}
           price={settings.price}

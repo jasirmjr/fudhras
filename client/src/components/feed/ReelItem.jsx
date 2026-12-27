@@ -167,7 +167,7 @@ export default function ReelItem({
             <img
               src={fileUrl(story.thumbnail)}
               alt=""
-              className="h-full w-full object-cover opacity-60"
+              className="h-full w-full object-contain opacity-60"
             />
           )}
           {src && (
@@ -233,7 +233,7 @@ export default function ReelItem({
 
         {/* Right action rail */}
         {/* Raised well above the bottom edge so all three are clearly visible when a story opens */}
-        <div className="absolute right-2 bottom-[22%] flex flex-col items-center gap-5 text-white">
+        <div className="absolute right-2 bottom-[12%] flex flex-col items-center gap-5 text-white">
           <RailButton
             label={story.liked ? "Unlike" : "Like"}
             count={story.likes}
