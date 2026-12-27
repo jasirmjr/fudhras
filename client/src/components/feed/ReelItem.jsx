@@ -22,6 +22,9 @@ export default function ReelItem({
   near,
   muted,
   setMuted,
+  soundBlocked,
+  onSoundBlocked,
+  onSoundUnblocked,
   hasAccess,
   price,
   onLike,
@@ -31,6 +34,7 @@ export default function ReelItem({
 }) {
   const videoRef = useRef(null);
   const tapRef = useRef({ last: 0, timer: null });
+  const unblockTapRef = useRef(false);
   const completedRef = useRef(false);
   const [full, setFull] = useState(null); // member: { src } | { error }
   const [locked, setLocked] = useState(false);
@@ -60,7 +64,9 @@ export default function ReelItem({
         : fileUrl(story.previewVideo)
     : undefined;
 
-  // Play only the story on screen; try with sound, fall back to muted if the browser blocks it.
+  // Play only the story on screen, with sound on by default. A browser blocks sound until the
+  // visitor has tapped the page once (e.g. opening a shared link): then it plays muted until the
+  // first tap, which turns the sound on. That is not the visitor's choice, so it never sticks.
   useEffect(() => {
     const v = videoRef.current;
     if (!v) return;
@@ -69,15 +75,28 @@ export default function ReelItem({
       return;
     }
     if (locked || paused || !src) return;
-    v.muted = muted;
+    v.muted = muted || soundBlocked;
     v.play().catch((err) => {
       if (err?.name === "NotAllowedError" && !v.muted) {
-        setMuted(true);
+        onSoundBlocked();
         v.muted = true;
         v.play().catch(() => {});
       }
     });
-  }, [active, src, locked, paused, muted, setMuted]);
+  }, [active, src, locked, paused, muted, soundBlocked, onSoundBlocked]);
+
+  // Any tap while sound is blocked turns it on (the tap is what the browser waits for).
+  const unblockOnTap = () => {
+    if (!soundBlocked || !active) return;
+    unblockTapRef.current = true;
+    setTimeout(() => (unblockTapRef.current = false), 0);
+    const v = videoRef.current;
+    if (v && !muted) {
+      v.muted = false;
+      v.play().catch(() => {});
+    }
+    onSoundUnblocked();
+  };
 
   // Bought access while watching: the paywall lifts and the full story takes over.
   useEffect(() => {
@@ -133,6 +152,7 @@ export default function ReelItem({
 
   // Single tap: pause/play. Double tap: like (never unlike), with a heart burst where you tapped.
   const onTap = (e) => {
+    if (unblockTapRef.current) return; // this tap just turned the sound on: don't also pause
     const now = Date.now();
     const t = tapRef.current;
     if (now - t.last < DOUBLE_TAP_MS) {
@@ -159,7 +179,10 @@ export default function ReelItem({
   useEffect(() => () => clearTimeout(tapRef.current.timer), []);
 
   return (
-    <div className="flex h-full w-full items-start justify-center bg-black select-none">
+    <div
+      className="flex h-full w-full items-start justify-center bg-black select-none"
+      onClickCapture={unblockOnTap}
+    >
       {/* Exact 9:16 frame (1080x1920 stories fill it with no cropping); pinned to the top, so taller phones get spare space only below it */}
       <div className="relative aspect-[9/16] max-h-full w-full max-w-[calc(100dvh*9/16)] overflow-hidden bg-black">
         {/* Video + tap layer */}
@@ -275,12 +298,17 @@ export default function ReelItem({
           <Icon name="arrowLeft" className="h-5 w-5" />
         </button>
         <button
-          onClick={() => setMuted(!muted)}
+          onClick={() => !unblockTapRef.current && setMuted(!muted)}
           className="absolute top-[max(0.75rem,env(safe-area-inset-top))] right-3 flex h-10 w-10 items-center justify-center rounded-full bg-black/40 text-white backdrop-blur-sm"
-          aria-label={muted ? "Turn sound on" : "Mute"}
+          aria-label={muted || soundBlocked ? "Turn sound on" : "Mute"}
         >
-          <Icon name={muted ? "mute" : "volume"} className="h-5 w-5" />
+          <Icon name={muted || soundBlocked ? "mute" : "volume"} className="h-5 w-5" />
         </button>
+        {soundBlocked && active && !muted && !locked && (
+          <span className="pointer-events-none absolute top-[max(0.75rem,env(safe-area-inset-top))] left-1/2 flex h-10 -translate-x-1/2 items-center gap-1.5 rounded-full bg-black/55 px-3.5 text-xs font-semibold text-white backdrop-blur-sm">
+            <Icon name="volume" className="h-4 w-4" /> Tap for sound
+          </span>
+        )}
 
         {/* Paywall after the preview */}
         {locked && (

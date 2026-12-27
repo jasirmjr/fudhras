@@ -1,9 +1,11 @@
-/** WhatsApp share link for a story. Receivers land on the preview-only page. */
-export function whatsappShareUrl(video) {
+/** Message sent with a shared story. Receivers of the link land on the preview-only page. */
+export function shareText(video) {
   const link = `${window.location.origin}/story/${video.id}`;
-  const text = `Assalamu Alaikum! Watch this beautiful Islamic story for kids: "${video.title}"\n${link}`;
-  return `https://wa.me/?text=${encodeURIComponent(text)}`;
+  return `Assalamu Alaikum! Watch this beautiful Islamic story for kids: "${video.title}"\n${link}`;
 }
+
+/** WhatsApp share link (text + link only) for a story. */
+export const whatsappShareUrl = (video) => `https://wa.me/?text=${encodeURIComponent(shareText(video))}`;
 
 /** Institute referral link: opens checkout with the institute code already applied. */
 export const instituteLink = (code) => `${window.location.origin}/?institute=${encodeURIComponent(code)}`;

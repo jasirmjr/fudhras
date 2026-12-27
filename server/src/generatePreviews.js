@@ -2,6 +2,7 @@
 // uploaded before previews were generated automatically.
 //   npm run previews            -> only stories without a preview
 //   npm run previews -- --all   -> rebuild every preview (replaces hand-uploaded preview clips)
+// Previews made here are compressed to 720p (a few MB each), so they load fast and can be shared.
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -41,7 +42,7 @@ for (const video of videos) {
     const input = await sourceOf(file);
     if (all || !video.previewVideo) {
       const name = newName('previewVideo', '.mp4');
-      await makePreview(input, path.join(TMP_DIR, name));
+      await makePreview(input, path.join(TMP_DIR, name), { compress: true });
       await store(path.join(TMP_DIR, name), name, 'video/mp4');
       if (video.previewVideo) await removeFile(PUBLIC_DIR, video.previewVideo);
       video.previewVideo = name;

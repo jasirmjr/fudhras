@@ -164,7 +164,7 @@ for (const [ci, { category: name, stories }] of plan.entries()) {
     const t0 = Date.now();
     const source = s.portrait || s.landscape;
     const previewTmp = path.join(TMP_DIR, newName('previewVideo', '.mp4'));
-    await makePreview(source, previewTmp);
+    await makePreview(source, previewTmp, { compress: true });
     let thumbnail;
     if (s.thumbnail) thumbnail = await store('public', s.thumbnail, path.extname(s.thumbnail).toLowerCase(), 'thumbnail');
     else {
