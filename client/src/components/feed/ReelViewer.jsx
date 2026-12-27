@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import ReelItem from './ReelItem';
 import CommentsSheet from './CommentsSheet';
-import ShareSheet, { canShareVideo } from './ShareSheet';
 import Icon from '../common/Icon';
 import { publicApi } from '../../api/services';
 import { whatsappShareUrl } from '../../utils/share';
@@ -20,7 +19,6 @@ export default function ReelViewer({ categories, startIndex, hasAccess, price, o
   const blockSound = useCallback(() => setSoundBlocked(true), []);
   const unblockSound = useCallback(() => setSoundBlocked(false), []);
   const [commentsFor, setCommentsFor] = useState(null);
-  const [shareFor, setShareFor] = useState(null);
   const stories = useMemo(
     () => categories.flatMap((c) => c.stories.map((story) => ({ story, categoryName: c.name }))),
     [categories]
@@ -68,7 +66,7 @@ export default function ReelViewer({ categories, startIndex, hasAccess, price, o
 
   useEffect(() => {
     const onKey = (e) => {
-      if (commentsFor || shareFor) return;
+      if (commentsFor) return;
       if (e.key === 'Escape') onClose();
       else if (e.key === 'ArrowDown') {
         e.preventDefault();
@@ -80,7 +78,7 @@ export default function ReelViewer({ categories, startIndex, hasAccess, price, o
     };
     document.addEventListener('keydown', onKey);
     return () => document.removeEventListener('keydown', onKey);
-  }, [active, commentsFor, shareFor, goTo, onClose]);
+  }, [active, commentsFor, goTo, onClose]);
 
   // Optimistic like; the server's count wins when it answers.
   const like = async (story, force) => {
@@ -95,9 +93,8 @@ export default function ReelViewer({ categories, startIndex, hasAccess, price, o
     }
   };
 
-  // Phones: share the preview as a real video with the text + link. Elsewhere: text + link on WhatsApp.
-  const share = (story) =>
-    story.previewVideo && canShareVideo() ? setShareFor(story) : window.open(whatsappShareUrl(story), '_blank', 'noopener');
+  // Opens WhatsApp straight away with the message text and the story link.
+  const share = (story) => window.open(whatsappShareUrl(story), '_blank', 'noopener');
 
   return (
     <div className="fixed inset-0 z-[60] bg-black">
@@ -151,8 +148,6 @@ export default function ReelViewer({ categories, startIndex, hasAccess, price, o
           <Icon name="arrowLeft" className="h-5 w-5 -rotate-90" />
         </button>
       </div>
-
-      {shareFor && <ShareSheet story={shareFor} onClose={() => setShareFor(null)} />}
 
       {commentsFor && (
         <CommentsSheet

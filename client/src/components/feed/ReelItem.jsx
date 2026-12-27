@@ -256,8 +256,8 @@ export default function ReelItem({
         </div>
 
         {/* Right action rail */}
-        {/* Raised well above the bottom edge so all three are clearly visible when a story opens */}
-        <div className="absolute right-2 bottom-[12%] flex flex-col items-center gap-5 text-white">
+        {/* Bottom lines up with the title/description on the left */}
+        <div className="absolute right-2 bottom-0 flex flex-col items-center gap-5 p-4 pr-0 pb-[max(2.5rem,calc(1rem+env(safe-area-inset-bottom)))] text-white">
           <RailButton
             label={story.liked ? "Unlike" : "Like"}
             count={story.likes}
